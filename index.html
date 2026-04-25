@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>REVAMP — Coming Soon</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Syne:wght@400;700;800&family=Syne+Mono&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+
+:root{
+  --mint:#5af0c0;
+  --blue:#3b28f5;
+  --pink:#f03c8c;
+  --cream:#f5f0e8;
+  --black:#000;
+  --white:#fff;
+}
+
+html,body{
+  width:100%;height:100%;
+  overflow:hidden;
+  background:var(--black);
+  font-family:'Syne',sans-serif;
+  cursor:none;
+  color:var(--white);
+}
+
+/* ─── CURSOR ─── */
+#cur{
+  position:fixed;width:12px;height:12px;border-radius:50%;
+  background:var(--mint);pointer-events:none;z-index:9999;
+  transform:translate(-50%,-50%);
+  transition:width .18s,height .18s,background .2s;
+  mix-blend-mode:exclusion;
+}
+#cur.xl{width:70px;height:70px;background:var(--pink);}
+
+/* ─── BG ─── */
+.bg{
+  position:fixed;inset:0;z-index:0;
+  background:url('bg.jpg') center center/cover no-repeat;
+}
+.bg-overlay{
+  position:fixed;inset:0;z-index:1;
+  background:
+    linear-gradient(to bottom, rgba(0,0,0,.55) 0%, rgba(0,0,0,.1) 40%, rgba(0,0,0,.7) 100%);
+}
+
+/* film grain */
+.grain{
+  position:fixed;inset:0;z-index:2;pointer-events:none;opacity:.06;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size:180px;
+  animation:grainShift 0.4s steps(1) infinite;
+}
+@keyframes grainShift{
+  0%{transform:translate(0,0);}25%{transform:translate(-4px,2px);}
+  50%{transform:translate(3px,-3px);}75%{transform:translate(-2px,4px);}
+  100%{transform:translate(4px,-1px);}
+}
+
+/* ─── SCANLINE ─── */
+.scanlines{
+  position:fixed;inset:0;z-index:3;pointer-events:none;
+  background:repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(0,0,0,.06) 3px,rgba(0,0,0,.06) 4px);
+}
+
+/* ─── CANVAS (flame) ─── */
+#flameCanvas{
+  position:fixed;inset:0;z-index:4;pointer-events:none;
+}
+
+/* ─── MAIN ─── */
+main{
+  position:fixed;inset:0;z-index:5;
+  display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  padding:32px 24px;
+  text-align:center;
+}
+
+/* top bar */
+.topbar{
+  position:fixed;top:0;left:0;right:0;z-index:6;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:22px 36px;
+  border-bottom:1px solid rgba(255,255,255,.07);
+  backdrop-filter:blur(4px);
+  animation:fadeD .8s ease both;
+}
+.topbar-logo{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:22px;letter-spacing:.18em;color:var(--mint);
+}
+.topbar-tag{
+  font-family:'Syne Mono',monospace;
+  font-size:10px;letter-spacing:.3em;color:rgba(255,255,255,.35);
+}
+
+/* ── HERO LOGO ── */
+.hero-eyebrow{
+  font-family:'Syne Mono',monospace;
+  font-size:11px;letter-spacing:.5em;text-transform:uppercase;
+  color:rgba(255,255,255,.35);margin-bottom:20px;
+  animation:riseUp .9s ease .3s both;
+}
+
+.hero-logo{
+  position:relative;
+  font-family:'Bebas Neue',sans-serif;
+  font-size:clamp(90px,20vw,220px);
+  letter-spacing:.04em;line-height:.88;
+  animation:riseUp 1s ease .1s both;
+}
+
+/* flame text effect */
+.hero-logo span{
+  display:inline-block;
+  color:var(--mint);
+  text-shadow:
+    0 0 20px rgba(90,240,192,.7),
+    0 0 60px rgba(90,240,192,.35),
+    0 0 120px rgba(90,240,192,.15);
+  animation:flicker 5s ease-in-out infinite;
+}
+@keyframes flicker{
+  0%,100%{text-shadow:0 0 20px rgba(90,240,192,.7),0 0 60px rgba(90,240,192,.35),0 0 120px rgba(90,240,192,.15);}
+  30%{text-shadow:0 0 30px rgba(90,240,192,.9),0 0 80px rgba(90,240,192,.5),0 0 160px rgba(90,240,192,.25);}
+  60%{text-shadow:0 0 15px rgba(90,240,192,.5),0 0 40px rgba(90,240,192,.2),0 0 80px rgba(90,240,192,.08);}
+}
+
+.hero-sub{
+  font-size:clamp(12px,1.5vw,15px);font-weight:400;letter-spacing:.25em;
+  text-transform:uppercase;color:rgba(255,255,255,.35);
+  margin-top:18px;animation:riseUp 1s ease .5s both;
+}
+
+/* ── COUNTDOWN ── */
+.countdown-wrap{
+  margin:36px 0 10px;
+  animation:riseUp 1s ease .7s both;
+}
+.countdown-label{
+  font-family:'Syne Mono',monospace;font-size:9px;
+  letter-spacing:.4em;text-transform:uppercase;
+  color:rgba(255,255,255,.25);margin-bottom:10px;
+}
+.countdown{
+  display:flex;gap:6px;align-items:flex-end;justify-content:center;
+}
+.cd-unit{
+  display:flex;flex-direction:column;align-items:center;gap:2px;
+}
+.cd-num{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:clamp(36px,6vw,64px);
+  line-height:1;color:var(--white);
+  background:rgba(255,255,255,.05);
+  border:1px solid rgba(255,255,255,.08);
+  border-radius:8px;
+  padding:6px 14px;
+  min-width:70px;text-align:center;
+  backdrop-filter:blur(8px);
+  transition:color .3s;
+}
+.cd-sep{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:clamp(32px,5vw,56px);
+  color:rgba(255,255,255,.2);margin-bottom:16px;
+}
+.cd-lbl{
+  font-family:'Syne Mono',monospace;font-size:8px;
+  letter-spacing:.25em;text-transform:uppercase;
+  color:rgba(255,255,255,.22);
+}
+
+/* ── EMAIL ── */
+.form-wrap{
+  display:flex;flex-direction:column;align-items:center;gap:12px;
+  animation:riseUp 1s ease .9s both;margin-top:6px;
+}
+.form-note{
+  font-family:'Syne Mono',monospace;font-size:9px;
+  letter-spacing:.35em;text-transform:uppercase;
+  color:rgba(255,255,255,.22);
+}
+.form-row{
+  display:flex;border:1px solid rgba(255,255,255,.15);
+  border-radius:60px;overflow:hidden;
+  backdrop-filter:blur(12px);
+  background:rgba(0,0,0,.25);
+  max-width:420px;width:100%;
+}
+.form-row input{
+  background:transparent;border:none;outline:none;
+  color:#fff;font-family:'Syne',sans-serif;font-size:13px;
+  padding:14px 22px;flex:1;letter-spacing:.06em;
+}
+.form-row input::placeholder{color:rgba(255,255,255,.22);}
+.form-row button{
+  background:var(--mint);color:#000;border:none;
+  font-family:'Syne',sans-serif;font-size:11px;font-weight:800;
+  letter-spacing:.18em;text-transform:uppercase;
+  padding:14px 24px;cursor:none;
+  transition:background .25s,transform .15s;white-space:nowrap;
+}
+.form-row button:hover{background:#fff;}
+.thanks{
+  display:none;font-family:'Syne Mono',monospace;
+  font-size:12px;color:var(--mint);letter-spacing:.2em;
+  animation:fadeD .5s ease;
+}
+
+/* ── BOTTOM BAR ── */
+.bottombar{
+  position:fixed;bottom:0;left:0;right:0;z-index:6;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:16px 36px;
+  border-top:1px solid rgba(255,255,255,.07);
+  backdrop-filter:blur(4px);
+  animation:fadeD 1s ease 1.2s both;
+}
+.bb-left{
+  font-family:'Syne Mono',monospace;font-size:9px;
+  letter-spacing:.28em;color:rgba(255,255,255,.2);
+}
+.bb-right{
+  display:flex;gap:24px;
+}
+.bb-right a{
+  font-family:'Syne Mono',monospace;font-size:9px;
+  letter-spacing:.22em;text-transform:uppercase;
+  color:rgba(255,255,255,.25);text-decoration:none;
+  transition:color .2s;
+}
+.bb-right a:hover{color:var(--mint);}
+
+/* ── SIDE TICKER ── */
+.ticker{
+  position:fixed;right:-6px;top:50%;transform:translateY(-50%) rotate(90deg);
+  z-index:6;
+  font-family:'Syne Mono',monospace;font-size:8px;
+  letter-spacing:.45em;text-transform:uppercase;
+  color:rgba(255,255,255,.15);
+  white-space:nowrap;
+  animation:fadeD 1s ease 1.4s both;
+}
+
+/* ANIMS */
+@keyframes riseUp{
+  from{opacity:0;transform:translateY(30px);}
+  to{opacity:1;transform:translateY(0);}
+}
+@keyframes fadeD{
+  from{opacity:0;}to{opacity:1;}
+}
+</style>
+</head>
+<body>
+
+<div id="cur"></div>
+
+<!-- Background -->
+<div class="bg"></div>
+<div class="bg-overlay"></div>
+<div class="grain"></div>
+<div class="scanlines"></div>
+
+<!-- Flame canvas -->
+<canvas id="flameCanvas"></canvas>
+
+<!-- Top bar -->
+<div class="topbar">
+  <div class="topbar-logo">REVAMP</div>
+  <div class="topbar-tag">PRE-LAUNCH PHASE 01</div>
+</div>
+
+<!-- Main -->
+<main>
+  <div class="hero-eyebrow">— A new era of clothing —</div>
+
+  <div class="hero-logo">
+    <span>REVAMP</span>
+  </div>
+
+  <div class="hero-sub">The collection drops soon</div>
+
+  <!-- Countdown -->
+  <div class="countdown-wrap">
+    <div class="countdown-label">Launching in</div>
+    <div class="countdown">
+      <div class="cd-unit"><div class="cd-num" id="cd-d">00</div><div class="cd-lbl">Days</div></div>
+      <div class="cd-sep">:</div>
+      <div class="cd-unit"><div class="cd-num" id="cd-h">00</div><div class="cd-lbl">Hours</div></div>
+      <div class="cd-sep">:</div>
+      <div class="cd-unit"><div class="cd-num" id="cd-m">00</div><div class="cd-lbl">Mins</div></div>
+      <div class="cd-sep">:</div>
+      <div class="cd-unit"><div class="cd-num" id="cd-s">00</div><div class="cd-lbl">Secs</div></div>
+    </div>
+  </div>
+
+  <!-- Email -->
+  <div class="form-wrap">
+    <div class="form-note">Drop your email — be first in line</div>
+    <div class="form-row" id="formRow">
+      <input type="email" id="emailInput" placeholder="your@email.com"/>
+      <button onclick="handleSubmit()">Notify Me</button>
+    </div>
+    <div class="thanks" id="thanks">✦ &nbsp;You're on the list. We'll hit you first.</div>
+  </div>
+</main>
+
+<!-- Ticker -->
+<div class="ticker">REVAMP™ &nbsp;·&nbsp; SS25 &nbsp;·&nbsp; COMING SOON &nbsp;·&nbsp; REVAMP™ &nbsp;·&nbsp; SS25 &nbsp;·&nbsp; COMING SOON</div>
+
+<!-- Bottom bar -->
+<div class="bottombar">
+  <div class="bb-left">© 2025 REVAMP. ALL RIGHTS RESERVED.</div>
+  <div class="bb-right">
+    <a href="#">Instagram</a>
+    <a href="#">TikTok</a>
+    <a href="#">Contact</a>
+  </div>
+</div>
+
+<script>
+// ── CURSOR ──
+const cur = document.getElementById('cur');
+document.addEventListener('mousemove', e => {
+  cur.style.left = e.clientX + 'px';
+  cur.style.top  = e.clientY + 'px';
+});
+document.querySelectorAll('button,input,a,.hero-logo').forEach(el => {
+  el.addEventListener('mouseenter', () => cur.classList.add('xl'));
+  el.addEventListener('mouseleave', () => cur.classList.remove('xl'));
+});
+
+// ── COUNTDOWN ──
+// Target: 90 days from page load (adjust date as needed)
+const target = new Date();
+target.setDate(target.getDate() + 90);
+
+function updateCountdown(){
+  const now  = Date.now();
+  const diff = target - now;
+  if(diff <= 0){
+    ['cd-d','cd-h','cd-m','cd-s'].forEach(id => document.getElementById(id).textContent = '00');
+    return;
+  }
+  const d = Math.floor(diff / 86400000);
+  const h = Math.floor((diff % 86400000) / 3600000);
+  const m = Math.floor((diff % 3600000)  / 60000);
+  const s = Math.floor((diff % 60000)    / 1000);
+  const pad = n => String(n).padStart(2,'0');
+  document.getElementById('cd-d').textContent = pad(d);
+  document.getElementById('cd-h').textContent = pad(h);
+  document.getElementById('cd-m').textContent = pad(m);
+  document.getElementById('cd-s').textContent = pad(s);
+}
+updateCountdown();
+setInterval(updateCountdown, 1000);
+
+// ── EMAIL ──
+function handleSubmit(){
+  const val = document.getElementById('emailInput').value.trim();
+  if(!val || !val.includes('@')) return;
+  document.getElementById('formRow').style.display = 'none';
+  document.getElementById('thanks').style.display  = 'block';
+}
+document.getElementById('emailInput').addEventListener('keydown', e => {
+  if(e.key === 'Enter') handleSubmit();
+});
+
+// ── AMBIENT FLAME PARTICLES ──
+const canvas = document.getElementById('flameCanvas');
+const ctx    = canvas.getContext('2d');
+let W, H, particles = [];
+
+function resize(){
+  W = canvas.width  = window.innerWidth;
+  H = canvas.height = window.innerHeight;
+}
+resize();
+window.addEventListener('resize', () => { resize(); particles = []; boot(); });
+
+class Particle {
+  constructor(){ this.reset(true); }
+  reset(instant){
+    // Spawn across the bottom half
+    this.x       = Math.random() * W;
+    this.y       = H * 0.5 + Math.random() * H * 0.5;
+    this.vx      = (Math.random() - 0.5) * 1.4;
+    this.vy      = -(Math.random() * 2.2 + 0.8);
+    this.maxLife = Math.floor(Math.random() * 120 + 80);
+    this.life    = instant ? Math.floor(Math.random() * this.maxLife) : 0;
+    this.size    = Math.random() * 30 + 10;
+    this.hue     = Math.random() * 60 + 240; // blue-purple-pink
+    this.sat     = 70 + Math.random() * 30;
+  }
+  update(){
+    this.life++;
+    this.x    += this.vx + Math.sin(this.life * 0.05) * 1.1;
+    this.y    += this.vy;
+    this.vy   *= 0.998;
+    this.size *= 0.993;
+    if(this.life >= this.maxLife || this.size < 1) this.reset(false);
+  }
+  draw(){
+    const t     = this.life / this.maxLife;
+    const alpha = t < 0.12 ? t / 0.12 : 1 - ((t - 0.12) / 0.88);
+    const hue   = this.hue - t * 40;
+    const lum   = 55 + t * 30;
+    const g     = ctx.createRadialGradient(this.x, this.y, 0, this.x, this.y, this.size);
+    g.addColorStop(0,   `hsla(${hue},   ${this.sat}%, ${lum}%,    ${alpha * 0.55})`);
+    g.addColorStop(0.5, `hsla(${hue+20},${this.sat}%, ${lum+10}%, ${alpha * 0.18})`);
+    g.addColorStop(1,   `hsla(${hue+40},60%,90%,0)`);
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+    ctx.fill();
+  }
+}
+
+function boot(){
+  particles = [];
+  for(let i = 0; i < 120; i++) particles.push(new Particle());
+}
+boot();
+
+function animate(){
+  ctx.clearRect(0, 0, W, H);
+  ctx.globalCompositeOperation = 'lighter';
+  particles.forEach(p => { p.update(); p.draw(); });
+  requestAnimationFrame(animate);
+}
+animate();
+</script>
+</body>
+</html>
